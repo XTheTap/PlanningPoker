@@ -1,4 +1,5 @@
 ﻿const DECK = ["0.5", "1", "2", "3", "5", "8", "13", "21", "34", "55", "89", "?", "☕"];
+const emojis = ["👍", "🔥", "🎉", "💩", "☕"];
 
 let connection = null;
 let currentRoomName = "";
@@ -40,7 +41,11 @@ async function joinRoom() {
         localState = roomState;
         renderRoom();
     });
-
+    
+    connection.on("EmojiReceived", (fromId, toId, emoji) => {
+        animateEmoji(fromId, toId, emoji);
+    });
+    
     connection.onreconnecting(() => {
         document.getElementById("connection-status").innerText = "⚠ Переподключение...";
         document.getElementById("connection-status").className = "status disconnected";
@@ -90,6 +95,24 @@ function renderRoom() {
         const isMe = user.connectionId === myConnectionId;
         const card = document.createElement("div");
         card.className = "user-card";
+        card.setAttribute("data-id", user.connectionId);
+        
+        if (!isMe) {
+            const picker = document.createElement("div");
+            picker.className = "emoji-picker";
+
+            emojis.forEach(emo => {
+                const btn = document.createElement("button");
+                btn.className = "emoji-btn";
+                btn.innerText = emo;
+                btn.onclick = (e) => {
+                    e.stopPropagation();
+                    connection.invoke("SendEmoji", user.connectionId, emo);
+                };
+                picker.appendChild(btn);
+            });
+            card.appendChild(picker);
+        }
 
         const nameDiv = document.createElement("div");
         nameDiv.className = "name";
@@ -156,4 +179,43 @@ function renderStats() {
         <div class="stat-item"><span>Макс</span><strong>${max}</strong></div>
     `;
     statsPanel.style.display = "flex";
+}
+
+function animateEmoji(fromId, toId, emoji) {
+    const targetCard = document.querySelector(`.user-card[data-id="${toId}"]`);
+    if (!targetCard) return;
+
+    const rect = targetCard.getBoundingClientRect();
+    const targetX = rect.left + rect.width / 2;
+    const targetY = rect.top + rect.height / 2;
+
+    const el = document.createElement("div");
+    el.className = "flying-emoji";
+    el.innerText = emoji;
+
+    const edge = Math.floor(Math.random() * 4);
+    let startX, startY;
+
+    if (edge === 0) { startX = -50; startY = Math.random() * window.innerHeight; }
+    else if (edge === 1) { startX = window.innerWidth + 50; startY = Math.random() * window.innerHeight; }
+    else if (edge === 2) { startX = Math.random() * window.innerWidth; startY = -50; }
+    else { startX = Math.random() * window.innerWidth; startY = window.innerHeight + 50; }
+
+    el.style.left = `${startX}px`;
+    el.style.top = `${startY}px`;
+    document.body.appendChild(el);
+    
+    requestAnimationFrame(() => {
+        el.style.left = `${targetX - 20}px`;
+        el.style.top = `${targetY - 20}px`;
+        el.style.transform = `scale(0.5) rotate(${Math.random() * 360}deg)`;
+    });
+    
+    setTimeout(() => {
+        el.style.opacity = "0";
+    }, 600);
+    
+    setTimeout(() => {
+        el.remove();
+    }, 800);
 }

@@ -80,4 +80,20 @@ public class PokerHub(RoomManager stateService) : Hub
 
         await Clients.Group(room.Name).SendAsync("RoomUpdated", room);
     }
+
+    public async Task SendEmoji(string targetConnectionId, string emoji)
+    {
+        var room = stateService.GetRoomByConnectionId(Context.ConnectionId);
+        if (room == null)
+        {
+            return;
+        }
+
+        if (string.IsNullOrEmpty(emoji) || emoji.Length > 4)
+        {
+            return;
+        }
+
+        await Clients.Group(room.Name).SendAsync("EmojiReceived", Context.ConnectionId, targetConnectionId, emoji);
+    }
 }
