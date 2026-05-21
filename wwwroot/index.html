@@ -1,0 +1,46 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Планирование покера</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="login-view" class="view active">
+    <div class="login-card">
+        <h1>Планирование покера</h1>
+        <p id="room-name-display"></p>
+        <input type="text" id="username-input" placeholder="Введите имя" maxlength="20" autofocus>
+        <button id="join-btn">Войти в комнату</button>
+    </div>
+</div>
+
+<div id="room-view" class="view">
+    <header>
+        <div class="header-info">
+            <h2 id="header-room-name">Комната</h2>
+            <span id="connection-status" class="status connected">● Подключено</span>
+        </div>
+        <div id="host-controls" style="display: none;">
+            <button id="reveal-btn" class="btn-primary">Показать карты</button>
+            <button id="new-round-btn" class="btn-secondary">Новый раунд</button>
+        </div>
+    </header>
+
+    <main>
+        <div class="table-area">
+            <div id="participants" class="participants-grid"></div>
+            <div id="stats-panel" class="stats-panel" style="display: none;"></div>
+        </div>
+
+        <div class="cards-area">
+            <div id="cards-deck" class="cards-deck"></div>
+        </div>
+    </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.0/signalr.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
